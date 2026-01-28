@@ -10,6 +10,9 @@ ESPHOME_LOG_TAG(TAG, "gree.climate");
 
 static constexpr remote_base::BitTimings GREE_BIT_TIMINGS{
     .bit_mark = GREE_BIT_MARK, .one_space = GREE_ONE_SPACE, .zero_space = GREE_ZERO_SPACE};
+static constexpr remote_base::BitTimings GREE_SINCLAIR_BIT_TIMINGS{.bit_mark = GREE_SINCLAIR_BIT_MARK,
+                                                                   .one_space = GREE_SINCLAIR_ONE_SPACE,
+                                                                   .zero_space = GREE_SINCLAIR_ZERO_SPACE};
 
 static constexpr uint8_t GREE_SWING_AUTO_MASK = 0x40;
 #ifdef USE_GREE_YAW1F
@@ -23,7 +26,7 @@ static constexpr uint8_t supported_feature_mask(Model model) {
     return GREE_MODE_BIT_TURBO | GREE_MODE_BIT_LIGHT | GREE_MODE_BIT_XFAN;
   if (model == GREE_YX1FF)
     return GREE_MODE_BIT_LIGHT;
-  if (model == GREE_GENERIC || model == GREE_YAG || model == GREE_YAW1F)
+  if (model == GREE_GENERIC || model == GREE_YAG || model == GREE_YAW1F || model == GREE_SINCLAIR)
     return 0;
   return GREE_MODE_BIT_TURBO | GREE_MODE_BIT_LIGHT | GREE_MODE_BIT_HEALTH | GREE_MODE_BIT_XFAN;
 }
@@ -68,6 +71,16 @@ static void write_frame(remote_base::RemoteTransmitData *data, const GreeState &
   data->item(GREE_BIT_MARK, spaces.message);
   data->item_bytes<GREE_BIT_TIMINGS>(frame.data() + 4, 4);
   data->mark(GREE_BIT_MARK);
+}
+
+// Sinclair sends only the first four bytes, the fixed 010 and a final mark; there is no second half or checksum byte.
+static void write_sinclair_frame(remote_base::RemoteTransmitData *data, const GreeState &frame) {
+  data->item(GREE_HEADER_MARK, GREE_YAC1FB9_HEADER_SPACE);
+  data->item_bytes<GREE_SINCLAIR_BIT_TIMINGS>(frame.data(), 4);
+  data->item(GREE_SINCLAIR_BIT_MARK, GREE_SINCLAIR_ZERO_SPACE);
+  data->item(GREE_SINCLAIR_BIT_MARK, GREE_SINCLAIR_ONE_SPACE);
+  data->item(GREE_SINCLAIR_BIT_MARK, GREE_SINCLAIR_ZERO_SPACE);
+  data->mark(GREE_SINCLAIR_BIT_MARK);
 }
 
 #ifdef USE_GREE_RECEIVER
@@ -173,6 +186,11 @@ void GreeProtocol::encode(remote_base::RemoteTransmitData *data, const GreeState
   data->reserve(this->model_ == GREE_YAW1F ? 280 : 140);
   data->set_carrier_frequency(GREE_IR_FREQUENCY);
 
+  if (this->model_ == GREE_SINCLAIR) {
+    write_sinclair_frame(data, state);
+    data->space(0);
+    return;
+  }
   write_frame(data, state, spaces);
 #ifdef USE_GREE_YAW1F
   if (this->model_ == GREE_YAW1F) {
@@ -188,6 +206,9 @@ void GreeProtocol::encode(remote_base::RemoteTransmitData *data, const GreeState
 
 #ifdef USE_GREE_RECEIVER
 optional<GreeState> GreeProtocol::decode(remote_base::RemoteReceiveData data) const {
+  // Sinclair frames carry no checksum and only half a state, so they cannot be decoded
+  if (this->model_ == GREE_SINCLAIR)
+    return {};
   const GreeFrameSpaces spaces = frame_spaces(this->model_);
   GreeState state{};
   if (!read_frame(data, state, spaces) || !GreeProtocol::valid_checksum(state))
@@ -246,6 +267,9 @@ GreeState GreeClimateCodec::encode(Model model, const GreeClimateData &data) {
 
   if (model == GREE_YAN)
     state[4] = vertical_swing;
+
+  if (model == GREE_SINCLAIR && vertical_swing == GREE_VDIR_SWING)
+    state[0] |= GREE_SWING_AUTO_MASK;
 
   if (model == GREE_YB1FA || model == GREE_YX1FF) {
     if (data.mode != climate::CLIMATE_MODE_OFF)
@@ -459,7 +483,7 @@ optional<GreeClimateData> GreeClimateCodec::decode_model_a(Model model, const Gr
 #endif  // USE_GREE_RECEIVER
 
 void GreeClimate::set_model(Model model) {
-  if (model == GREE_YAN || model == GREE_YB1FA || model == GREE_YX1FF) {
+  if (model == GREE_YAN || model == GREE_YB1FA || model == GREE_YX1FF || model == GREE_SINCLAIR) {
     // These remotes only expose a vertical swing control.
     this->swing_modes_.erase(climate::CLIMATE_SWING_HORIZONTAL);
     this->swing_modes_.erase(climate::CLIMATE_SWING_BOTH);

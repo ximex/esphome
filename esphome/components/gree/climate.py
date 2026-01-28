@@ -22,6 +22,7 @@ MODELS = Model.options(
     "yx1ff",
     "yag",
     "yaw1f",
+    "sinclair",
     prefix="GREE_",
 )
 

@@ -51,6 +51,11 @@ static constexpr uint32_t GREE_YAC1FB9_MESSAGE_SPACE = 19980;
 // Gap between the YAW1F primary command and its fixed second message.
 static constexpr uint32_t GREE_YAW1F_FOLLOWUP_SPACE = 40000;
 
+// Timing specific to Sinclair
+static constexpr uint32_t GREE_SINCLAIR_BIT_MARK = 560;
+static constexpr uint32_t GREE_SINCLAIR_ONE_SPACE = 1690;
+static constexpr uint32_t GREE_SINCLAIR_ZERO_SPACE = 560;
+
 // State Frame size
 static constexpr uint8_t GREE_STATE_FRAME_SIZE = 8;
 
@@ -116,7 +121,8 @@ enum Model : uint8_t {
   GREE_YB1FA,
   GREE_YX1FF,
   GREE_YAG,
-  GREE_YAW1F
+  GREE_YAW1F,
+  GREE_SINCLAIR
 };
 
 enum GreeFeature : uint8_t {

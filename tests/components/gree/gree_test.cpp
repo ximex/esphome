@@ -1124,4 +1124,28 @@ TEST_F(GreeTransmitTest, ExistingModelsKeepTheirBytesAndSingleMessageFraming) {
   EXPECT_EQ(this->transmitter_.send_count, 7U);
 }
 
+TEST(GreeSinclair, ExactTransmitStatesIgnoreFeatureBitsAndUseSwingFlag) {
+  const GreeClimateData cool_auto{climate::CLIMATE_MODE_COOL,   22,
+                                  climate::CLIMATE_FAN_AUTO,    climate::CLIMATE_SWING_OFF,
+                                  climate::CLIMATE_PRESET_NONE, GREE_MODE_BIT_LIGHT};
+  const GreeClimateData cool_swing{climate::CLIMATE_MODE_COOL,   22,
+                                   climate::CLIMATE_FAN_AUTO,    climate::CLIMATE_SWING_VERTICAL,
+                                   climate::CLIMATE_PRESET_NONE, GREE_MODE_BIT_LIGHT};
+
+  // Sinclair has no feature bits; only the first four bytes go on the wire
+  EXPECT_EQ(GreeClimateCodec::encode(GREE_SINCLAIR, cool_auto),
+            (GreeState{0x09, 0x06, 0x00, 0x50, 0x00, 0x20, 0x00, 0xB0}));
+  EXPECT_EQ(GreeClimateCodec::encode(GREE_SINCLAIR, cool_swing),
+            (GreeState{0x49, 0x06, 0x00, 0x50, 0x00, 0x20, 0x00, 0xB0}));
+}
+
+TEST(GreeSinclair, DoesNotAdvertiseHorizontalSwing) {
+  GreeClimate climate;
+  climate.set_model(GREE_SINCLAIR);
+  auto traits = climate.get_traits();
+  EXPECT_TRUE(traits.supports_swing_mode(climate::CLIMATE_SWING_VERTICAL));
+  EXPECT_FALSE(traits.supports_swing_mode(climate::CLIMATE_SWING_HORIZONTAL));
+  EXPECT_FALSE(traits.supports_swing_mode(climate::CLIMATE_SWING_BOTH));
+}
+
 }  // namespace esphome::gree::testing

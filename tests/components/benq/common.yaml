@@ -1,0 +1,35 @@
+benq:
+  model: SP840
+
+switch:
+  - platform: benq
+    name: "Projector Power"
+    command: POWER
+
+  - platform: benq
+    name: "Blank Screen"
+    command: BLANK
+
+select:
+  - platform: benq
+    name: "Input Source"
+    command: SOURCE
+
+number:
+  - platform: benq
+    name: "Brightness"
+    command: BRIGHTNESS
+
+sensor:
+  - platform: benq
+    name: "Lamp Hours"
+    command: LAMP_TIME
+
+button:
+  - platform: benq
+    name: "Menu Enter"
+    command: ENTER
+
+media_player:
+  - platform: benq
+    name: "BenQ Projector"

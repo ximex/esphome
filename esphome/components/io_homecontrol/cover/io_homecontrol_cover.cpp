@@ -5,7 +5,7 @@
 
 namespace esphome::io_homecontrol {
 
-static const char *const TAG = "io_homecontrol.cover";
+ESPHOME_LOG_TAG(TAG, "io_homecontrol.cover");
 
 void IOHomecontrolCover::setup() {
   // Register with the hub
@@ -54,7 +54,8 @@ bool IOHomecontrolCover::has_address(uint32_t address) const {
 void IOHomecontrolCover::dump_config() {
   LOG_COVER("", "io-homecontrol Cover", this);
   for (uint32_t addr : this->addresses_) {
-    ESP_LOGCONFIG(TAG, "  Source Address: 0x%06X%s", addr, addr == this->get_primary_address() ? " (primary)" : "");
+    ESP_LOGCONFIG(TAG, "  Source Address: 0x%06X%s", addr,
+                  addr == this->get_primary_address() ? LOG_STR_LITERAL(" (primary)") : LOG_STR_LITERAL(""));
   }
 }
 

@@ -2,12 +2,13 @@ import logging
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_KEY
+from esphome.const import CONF_ID, CONF_KEY, CONF_MIN_RSSI
 
 _LOGGER = logging.getLogger(__name__)
 
 CODEOWNERS = ["@ximex"]
 DEPENDENCIES = ["cc1101"]
+DOMAIN = "io_homecontrol"
 MULTI_CONF = False
 
 CONF_IO_HOMECONTROL_ID = "io_homecontrol_id"
@@ -17,7 +18,6 @@ CONF_SOURCE_ADDRESS = "source_address"
 CONF_TX_REPEATS = "tx_repeats"
 CONF_PAIRING_MODE = "pairing_mode"
 CONF_INITIAL_SEQUENCE = "initial_sequence"
-CONF_MIN_RSSI = "min_rssi"
 
 io_homecontrol_ns = cg.esphome_ns.namespace("io_homecontrol")
 IOHomecontrol = io_homecontrol_ns.class_("IOHomecontrol", cg.Component)

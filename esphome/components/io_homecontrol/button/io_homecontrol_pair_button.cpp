@@ -4,7 +4,7 @@
 
 namespace esphome::io_homecontrol {
 
-static const char *const TAG = "io_homecontrol.button";
+ESPHOME_LOG_TAG(TAG, "io_homecontrol.button");
 
 void IOHomecontrolPairButton::press_action() {
   ESP_LOGI(TAG, "Pair button pressed, target=0x%06X", this->target_address_);

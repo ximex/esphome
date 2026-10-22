@@ -13,7 +13,7 @@
 
 namespace esphome::io_homecontrol {
 
-static const char *const TAG = "io_homecontrol";
+ESPHOME_LOG_TAG(TAG, "io_homecontrol");
 #ifdef USE_ESP_IDF
 static constexpr uart_port_t UART_PORT = UART_NUM_1;
 #endif
@@ -803,9 +803,11 @@ void IOHomecontrol::parse_frame_(const uint8_t *packet, size_t packet_size) {
     ch_name = "CH3";
 
   bool is_own_frame = (source == this->source_address_);
-  ESP_LOGI(TAG, "RX %s frame on %s (%.2f MHz): order=%u size=%u beacon=%s ack=%s%s", is_1w ? "1W" : "2W", ch_name,
-           (float) this->current_freq_ / 1e6f, order, static_cast<unsigned>(actual_size), use_beacon ? "yes" : "no",
-           ack_capable ? "yes" : "no", is_own_frame ? " [OWN-LOOPBACK]" : "");
+  ESP_LOGI(TAG, "RX %s frame on %s (%.2f MHz): order=%u size=%u beacon=%s ack=%s%s",
+           is_1w ? LOG_STR_LITERAL("1W") : LOG_STR_LITERAL("2W"), ch_name, (float) this->current_freq_ / 1e6f, order,
+           static_cast<unsigned>(actual_size), use_beacon ? LOG_STR_LITERAL("yes") : LOG_STR_LITERAL("no"),
+           ack_capable ? LOG_STR_LITERAL("yes") : LOG_STR_LITERAL("no"),
+           is_own_frame ? LOG_STR_LITERAL(" [OWN-LOOPBACK]") : LOG_STR_LITERAL(""));
   ESP_LOGI(TAG, "  Target: 0x%06X | Source: 0x%06X", target, source);
   ESP_LOGI(TAG, "  CMD: 0x%02X (%s)", static_cast<uint8_t>(cmd), get_command_name_(cmd));
 

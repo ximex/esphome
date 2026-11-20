@@ -11,7 +11,7 @@ void BenqSwitch::write_state(bool state) { this->parent_->send_command(this->com
 
 void BenqSwitch::handle_response(const BenqResponse &response) {
   if (response.is_error) {
-    ESP_LOGW(TAG, "Switch '%s' error: %s", this->get_name().c_str(), response.error_message);
+    ESP_LOGW(TAG, "Switch '%s' error: %s", LOG_STR_ARG(this->get_log_name()), response.error_message);
     return;
   }
   if (response.success) {

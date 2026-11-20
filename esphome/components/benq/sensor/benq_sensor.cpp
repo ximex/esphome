@@ -17,7 +17,7 @@ void BenqSensor::handle_response(const BenqResponse &response) {
     auto value = parse_number<float>(response.value);
     if (!value.has_value()) {
       // Lost bytes turn "*LTIM=597#" into "*LTIM=#"; keep the last good reading
-      ESP_LOGW(TAG, "Sensor '%s' received non-numeric value: %s", this->get_name().c_str(), response.value);
+      ESP_LOGW(TAG, "Sensor '%s' received non-numeric value: %s", LOG_STR_ARG(this->get_log_name()), response.value);
       return;
     }
     this->publish_state(value.value());

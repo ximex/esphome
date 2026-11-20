@@ -34,7 +34,7 @@ void BenqMediaPlayer::handle_response(BenqCommand cmd, const BenqResponse &respo
     return;
   }
   if (response.is_error) {
-    ESP_LOGW(TAG, "'%s': projector rejected %s: %s", this->get_name().c_str(), BenQ::get_command_name(cmd),
+    ESP_LOGW(TAG, "'%s': projector rejected %s: %s", LOG_STR_ARG(this->get_log_name()), BenQ::get_command_name(cmd),
              response.error_message);
     return;
   }

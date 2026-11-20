@@ -22,13 +22,13 @@ void BenqNumber::control(float value) {
 
 void BenqNumber::handle_response(const BenqResponse &response) {
   if (response.is_error) {
-    ESP_LOGW(TAG, "Number '%s' error: %s", this->get_name().c_str(), response.error_message);
+    ESP_LOGW(TAG, "Number '%s' error: %s", LOG_STR_ARG(this->get_log_name()), response.error_message);
     return;
   }
   if (response.success) {
     auto parsed = parse_number<float>(response.value);
     if (!parsed.has_value()) {
-      ESP_LOGW(TAG, "Number '%s' received non-numeric value: %s", this->get_name().c_str(), response.value);
+      ESP_LOGW(TAG, "Number '%s' received non-numeric value: %s", LOG_STR_ARG(this->get_log_name()), response.value);
       return;
     }
     // Every poll reads this setting back. publish_state() reaches every
